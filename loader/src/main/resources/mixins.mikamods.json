@@ -11,7 +11,9 @@
     "client.MixinMinecraftClient",
     "client.MixinDebugHud",
     "client.MixinClientBrandRetriever",
-    "client.MixinBootstrap"
+    "client.MixinInGameHud",
+    "client.MixinWorldRenderer"
   ],
-  "server": []
+  "server": [],
+  "verbose": true
 }

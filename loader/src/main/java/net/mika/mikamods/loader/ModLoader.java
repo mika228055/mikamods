@@ -1,7 +1,7 @@
 package net.mika.mikamods.loader;
 
 import com.google.gson.*;
-import net.mika.mikamods.resource.ModResourceRegistry;
+import net.mika.mikamods.api.ModInitializer;
 import net.mika.mikamods.util.Constants;
 import net.mika.mikamods.util.LoggerUtil;
 import net.minecraft.launchwrapper.Launch;
@@ -111,8 +111,8 @@ public class ModLoader {
 
                 Object instance = clazz.getDeclaredConstructor().newInstance();
 
-                net.mika.mikamods.api.ModInitializer modInstance =
-                        (net.mika.mikamods.api.ModInitializer) instance;
+                ModInitializer modInstance =
+                        (ModInitializer) instance;
 
                 modInstance.onInitialize();
 
@@ -121,7 +121,7 @@ public class ModLoader {
             } catch (Throwable t) {
                 List<String> errors = new ArrayList<>();
                 errors.add("Failed to init mod: " + mod.id);
-                errors.add(t.getMessage());
+                errors.add(t.toString());
                 fatal("Failed to init mod", errors);
             }
         }
@@ -209,7 +209,7 @@ public class ModLoader {
         } catch (Exception e) {
             List<String> errors = new ArrayList<>();
             errors.add("Failed loading jar: " + file.getName());
-            errors.add(e.getMessage());
+            errors.add(e.toString());
             fatal("Failed loading jar", errors);
         }
     }

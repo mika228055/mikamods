@@ -1,9 +1,8 @@
 package net.mika.mikamods.bootstrap;
 
-import net.fabricmc.tinyremapper.IMappingProvider;
-import net.fabricmc.tinyremapper.TinyUtils;
 import net.mika.mikamods.access.AccessWidenerHolder;
 import net.mika.mikamods.access.AccessWidenerReader;
+import net.mika.mikamods.api.Util;
 import net.mika.mikamods.loader.ModLoader;
 import net.mika.mikamods.util.Constants;
 import net.mika.mikamods.util.LoggerUtil;
@@ -11,7 +10,6 @@ import net.minecraft.launchwrapper.ITweaker;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
 import java.io.*;
-import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
@@ -70,9 +68,8 @@ public class BootstrapTweaker implements ITweaker {
         classLoader.addClassLoaderExclusion("org.spongepowered.asm.");
         classLoader.addClassLoaderExclusion("org.objectweb.asm.");
         classLoader.addClassLoaderExclusion("net.mika.mikamods.bootstrap.");
-        classLoader.addClassLoaderExclusion("net.mika.mikamods.api.");
-        classLoader.addClassLoaderExclusion("net.mika.mikamods.event.");
         classLoader.addClassLoaderExclusion("net.mika.mikamods.loader.");
+        classLoader.addClassLoaderExclusion("net.mika.mikamods.api.");
         classLoader.addClassLoaderExclusion("net.mika.mikamods.access");
 
         try {
@@ -92,9 +89,10 @@ public class BootstrapTweaker implements ITweaker {
 
         String gameDirStr = args.get("--gameDir");
         Path gameDir = Paths.get(gameDirStr);
+        Util.updateDirs(gameDir);
         Path modsDir = Paths.get(gameDir.toString(), "mods");
         ModLoader.init(classLoader, modsDir);
-        //ModLoader.loadMods();
+        ModLoader.loadMods();
     }
 
     @Override
