@@ -2,6 +2,7 @@ package net.mika.example;
 
 import net.mika.mikamods.event.EventBus;
 import net.mika.mikamods.event.events.ClientTickEvent;
+import net.mika.mikamods.api.SubscribeEvent;
 import net.minecraft.block.Block;
 import net.minecraft.block.Material;
 import net.minecraft.item.BlockItem;
@@ -15,9 +16,10 @@ public class ExampleMod implements ModInitializer {
     public ExampleMod() {
     }
 
+    @SubscribeEvent
     public void onTick() {
     }
-
+    
     public void onInitialize() {
         System.out.println("examplemod initialized");
 
@@ -32,8 +34,6 @@ public class ExampleMod implements ModInitializer {
         Registry.register(Registry.ITEM, new Identifier("examplemod", "example_block"),
                 new BlockItem(exampleBlock, new Item.Settings().group(ItemGroup.TOOLS)));
 
-        EventBus.register(ClientTickEvent.class, event -> {
-            onTick();
-        });
+        EventBus.register(this);
     }
 }
