@@ -66,23 +66,39 @@ public class Remapper {
         for (String entry : classpath.split(File.pathSeparator)) {
             File file = new File(entry);
 
-            if (!file.exists())
+            if (!file.exists() ||
+                    !file.isFile() ||
+                    !file.getName().endsWith(".jar")) {
                 continue;
-
-            String name = file.getName().toLowerCase();
-
-            // Minecraft jar usually contains version in name
-            if (name.contains("1.16.5") && name.endsWith(".jar") && !name.contains("mikamods")) {
-                return Paths.get(file.getAbsolutePath());
             }
 
-            // fallback heuristic
-            if (name.contains("minecraft") && name.endsWith(".jar") && !name.contains("mikamods")) {
-                return Paths.get(file.getAbsolutePath());
+            if (isMinecraftJar(file)) {
+                return file.toPath().toAbsolutePath();
             }
         }
 
         throw new RuntimeException("Minecraft jar not found in classpath");
+    }
+
+    public static boolean isMinecraftJar(File file) {
+        try (JarFile jar = new JarFile(file)) {
+            boolean hasMain = jar.getEntry(
+                    "net/minecraft/client/main/Main.class"
+            ) != null;
+
+            boolean hasAssets = jar.getEntry(
+                    "assets/minecraft/lang/en_us.json"
+            ) != null;
+
+            boolean hasVersion = jar.getEntry(
+                    "version.json"
+            ) != null;
+
+            return hasMain && (hasAssets || hasVersion);
+
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     public static byte[] readFully(InputStream in) throws IOException {
