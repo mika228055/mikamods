@@ -64,6 +64,8 @@ public class ModLoader {
         File[] files = modsDir.listFiles((dir, name) -> name.endsWith(".jar"));
         if (files == null) return;
 
+        Arrays.sort(files); // same registration order on every launch
+
         for (File file : files) {
             loadModFromJar(file);
         }

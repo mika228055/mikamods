@@ -4,7 +4,8 @@
   "package": "net.mika.mikamods.mixin",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "MixinResourcePackManager"
+    "MixinResourcePackManager",
+    "MixinRegistryBootstrap"
   ],
   "client": [
     "client.MixinTitleScreen",

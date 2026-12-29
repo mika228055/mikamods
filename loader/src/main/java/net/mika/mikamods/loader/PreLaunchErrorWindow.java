@@ -47,33 +47,17 @@ public class PreLaunchErrorWindow {
     }
 
     public static File getLoaderJar() throws URISyntaxException {
-        URI uri = PreLaunchErrorWindow.class
+        String path = PreLaunchErrorWindow.class
                 .getProtectionDomain()
                 .getCodeSource()
                 .getLocation()
-                .toURI();
+                .toString();
 
-        String path = uri.toString();
-
-        // If it starts with "jar:", strip it
-        if (path.startsWith("jar:")) {
-            path = path.substring(4);
-        }
-
-        // If it contains "!", strip everything after it
+        if (path.startsWith("jar:")) path = path.substring(4);
         int excl = path.indexOf('!');
-        if (excl != -1) {
-            path = path.substring(0, excl);
-        }
+        if (excl != -1) path = path.substring(0, excl);
 
-        // Remove "file:" prefix
-        if (path.startsWith("file:/")) {
-            path = path.substring(6); // on Windows
-            // convert slashes
-            path = path.replace('/', File.separatorChar);
-        }
-
-        return new File(path);
+        return new File(new java.net.URI(path));
     }
 
     /** Fork a new JVM to show the error window */
