@@ -13,6 +13,7 @@ import net.minecraft.util.registry.Registry;
 public class ExampleMod implements ModInitializer {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registry.BLOCK, "examplemod");
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registry.ITEM, "examplemod");
+
     public static final RegistryObject<Block> EXAMPLE_BLOCK = BLOCKS.register("example_block",
             () -> new Block(Block.Settings.of(Material.STONE).strength(3.0f)));
     public static final RegistryObject<Item> EXAMPLE_ITEM = ITEMS.register("example_item",
