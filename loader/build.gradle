@@ -34,8 +34,6 @@ dependencies {
     compileOnly "com.mojang:javabridge:1.0.22"
     compileOnly "com.mojang:patchy:1.3.9"
 
-    // LaunchWrapper (Minecraft uses this)
-    compileOnly 'net.minecraft:launchwrapper:1.12'
     compileOnly files('1.16.5-named.jar')
 
     // Needed by Mixin
@@ -52,6 +50,9 @@ shadowJar {
     archiveClassifier.set('') // replace normal jar
     archiveBaseName.set('MikaMods-1.16.5')
     archiveVersion.set('0.1-beta')
+
+    // Keep our Mixin service entries next to the ones Mixin ships
+    mergeServiceFiles()
 
     // Exclude native libraries
     exclude '**/*.dll'
@@ -75,21 +76,13 @@ java {
     }
 }
 
-configurations {
-    serverLauncher
-}
-
-dependencies {
-    serverLauncher('net.minecraft:launchwrapper:1.12') { transitive = false }
-}
-
 tasks.register('runServer', JavaExec) {
     group = 'mikamods'
     description = 'Runs a modded server in run/server'
     dependsOn shadowJar, ':examplemod:jar'
 
     workingDir = rootProject.file('run/server')
-    classpath = files(shadowJar.archiveFile) + configurations.serverLauncher
+    classpath = files(shadowJar.archiveFile)
     mainClass = 'net.mika.mikamods.bootstrap.ServerMain'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
     args 'nogui'

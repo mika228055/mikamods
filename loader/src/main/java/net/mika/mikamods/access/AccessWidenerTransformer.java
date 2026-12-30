@@ -1,9 +1,8 @@
 package net.mika.mikamods.access;
 
-import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.*;
 
-public class AccessWidenerTransformer implements IClassTransformer {
+public class AccessWidenerTransformer {
 
     private final AccessWidener aw;
 
@@ -11,11 +10,10 @@ public class AccessWidenerTransformer implements IClassTransformer {
         this.aw = AccessWidenerHolder.INSTANCE;
     }
 
-    @Override
-    public byte[] transform(String name, String transformedName, byte[] basicClass) {
+    public byte[] transform(String className, byte[] basicClass) {
         if (basicClass == null) return null;
 
-        String internalName = transformedName.replace('.', '/');
+        String internalName = className.replace('.', '/');
         AccessWidener.ClassAccess cls = aw.classes.get(internalName);
 
         if (cls == null) return basicClass;

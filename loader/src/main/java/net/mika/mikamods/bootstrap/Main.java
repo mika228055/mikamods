@@ -1,10 +1,9 @@
 package net.mika.mikamods.bootstrap;
 
-import net.minecraft.launchwrapper.Launch;
+import net.mika.mikamods.launch.Launcher;
 
 import java.io.File;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.net.URL;
 import java.nio.file.*;
 import java.util.*;
 
@@ -26,29 +25,20 @@ public class Main {
         }
 
         Path remappedJar = Paths.get("mikamods/1.16.5-named.jar");
-        Path originalJar = Remapper.findMinecraftJarFromClasspath();
+        Path gameJar = Remapper.findMinecraftJarFromClasspath();
+        // Earlier versions overwrote the game jar and left the original as .old
+        Path backUp = Paths.get(gameJar + ".old");
+        Path originalJar = Files.exists(backUp) ? backUp : gameJar;
 
         Remapper.remapIfNeeded(originalJar, remappedJar, classPath);
 
-        Path backUp = Paths.get(originalJar + ".old");
-        if (!Files.exists(backUp)) {
-            copyFileUnlocked(originalJar, backUp);
-            copyFileUnlocked(remappedJar, originalJar);
+        // The game loader sees the remapped jar instead of the obfuscated one
+        List<URL> gameJars = new ArrayList<>();
+        gameJars.add(remappedJar.toUri().toURL());
+        for (Path path : classPath) {
+            if (!Files.isSameFile(path, gameJar)) gameJars.add(path.toUri().toURL());
         }
 
-        Launch.main(args);
-    }
-
-    public static void copyFileUnlocked(Path src, Path dst) throws Exception {
-        try (InputStream in = Files.newInputStream(src);
-             OutputStream out = Files.newOutputStream(dst)) {
-
-            byte[] buffer = new byte[8192];
-            int len;
-
-            while ((len = in.read(buffer)) > 0) {
-                out.write(buffer, 0, len);
-            }
-        }
+        Launcher.launch("CLIENT", gameJars.toArray(new URL[0]), args);
     }
 }

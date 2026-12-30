@@ -1,16 +1,12 @@
 package net.mika.mikamods.bootstrap;
 
-import net.minecraft.launchwrapper.Launch;
-
 import java.io.File;
-import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -26,16 +22,19 @@ public class ServerMain {
         Files.createDirectories(remapped.getParent());
         Remapper.remapIfNeeded(serverJar, remapped, Collections.<Path>emptyList());
 
-        // LaunchWrapper copies the system classloader's URLs, so add the jar before launching.
-        // This cast works on Java 8 only, which LaunchWrapper needs anyway.
-        Method addUrl = URLClassLoader.class.getDeclaredMethod("addURL", URL.class);
-        addUrl.setAccessible(true);
-        addUrl.invoke(ClassLoader.getSystemClassLoader(), remapped.toUri().toURL());
+        List<URL> jars = new ArrayList<>();
+        jars.add(remapped.toUri().toURL());
+        for (String entry : System.getProperty("java.class.path").split(File.pathSeparator)) {
+            jars.add(new File(entry).toURI().toURL());
+        }
+        URL[] urls = jars.toArray(new URL[0]);
 
-        List<String> launchArgs = new ArrayList<>(Arrays.asList(args));
-        launchArgs.add("--tweakClass");
-        launchArgs.add(ServerTweaker.class.getName());
-
-        Launch.main(launchArgs.toArray(new String[0]));
+        // The server jar bundles Guava, Gson and others that Mixin and the loader need,
+        // so run the launcher in a class loader that can see them
+        URLClassLoader libraries = new URLClassLoader(urls, ClassLoader.getSystemClassLoader().getParent());
+        Thread.currentThread().setContextClassLoader(libraries);
+        Class.forName("net.mika.mikamods.launch.Launcher", true, libraries)
+                .getMethod("launch", String.class, URL[].class, String[].class)
+                .invoke(null, "SERVER", urls, args);
     }
 }

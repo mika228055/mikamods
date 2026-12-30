@@ -7,8 +7,7 @@ import net.mika.mikamods.api.ModInitializer;
 import net.mika.mikamods.api.Side;
 import net.mika.mikamods.util.Constants;
 import net.mika.mikamods.util.LoggerUtil;
-import net.minecraft.launchwrapper.Launch;
-import net.minecraft.launchwrapper.LaunchClassLoader;
+import net.mika.mikamods.launch.MikaClassLoader;
 import org.spongepowered.asm.mixin.Mixins;
 
 import java.io.*;
@@ -22,7 +21,7 @@ public class ModLoader {
     private static final List<ModContainer> mods = new ArrayList<>();
     private static final Set<String> loadedJars = new HashSet<>();
 
-    private static LaunchClassLoader classLoader;
+    private static MikaClassLoader classLoader;
     private static Path modsPath;
 
     private static Side side;
@@ -32,7 +31,7 @@ public class ModLoader {
         return side;
     }
 
-    public static void init(LaunchClassLoader loader, Path modsDir, Side currentSide) {
+    public static void init(MikaClassLoader loader, Path modsDir, Side currentSide) {
         side = currentSide;
         classLoader = loader;
         modsPath = modsDir;
@@ -245,7 +244,7 @@ public class ModLoader {
             mods.add(mod);
 
             // we need to load class like this because if we load normally it`s get loaded by AppClassLoader and don`t work later
-            Class<?> clazz = Launch.classLoader.loadClass("net.mika.mikamods.resource.ModResourceRegistry");
+            Class<?> clazz = classLoader.loadClass("net.mika.mikamods.resource.ModResourceRegistry");
             Method method = clazz.getDeclaredMethod("registerMod", File.class);
             method.invoke(null, mod.file);
 
