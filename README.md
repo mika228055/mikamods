@@ -1,4 +1,4 @@
-To launch you need Minecraft 1.16.5 with LaunchWrapper installed
+To launch you need Minecraft 1.16.5
 1. Make ```net.mika.mikamods.bootstrap.Main``` the main class
 
 To launch server you need vanilla 1.16.5 server
