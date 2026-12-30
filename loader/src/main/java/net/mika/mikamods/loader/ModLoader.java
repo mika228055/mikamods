@@ -1,6 +1,8 @@
 package net.mika.mikamods.loader;
 
 import com.google.gson.*;
+import net.mika.mikamods.access.AccessWidenerHolder;
+import net.mika.mikamods.access.AccessWidenerReader;
 import net.mika.mikamods.api.ModInitializer;
 import net.mika.mikamods.util.Constants;
 import net.mika.mikamods.util.LoggerUtil;
@@ -102,7 +104,18 @@ public class ModLoader {
             }
         }
 
-        // Init mods
+    }
+
+    private static boolean initialized;
+
+    /**
+     * Runs mod entrypoints. Must not be called from the tweaker: mods load Minecraft classes,
+     * and a class loaded before Mixin prepares can no longer be mixed into.
+     */
+    public static void initMods() {
+        if (initialized) return;
+        initialized = true;
+
         List<ModContainer> sorted = sortMods();
 
         for (ModContainer mod : sorted) {
@@ -164,6 +177,14 @@ public class ModLoader {
                 }
             }
 
+            if (json.has("accessWidener")) {
+                JarEntry widener = jar.getJarEntry(json.get("accessWidener").getAsString());
+                if (widener == null) throw new FileNotFoundException("Access widener missing in " + id);
+                try (InputStream in = jar.getInputStream(widener)) {
+                    AccessWidenerReader.readInto(AccessWidenerHolder.INSTANCE, in);
+                }
+            }
+
             // dependencies
             List<ModContainer.Dependency> deps = new ArrayList<>();
             if (json.has("depends")) {
@@ -199,6 +220,7 @@ public class ModLoader {
             }
 
             ModContainer mod = new ModContainer(id, version, mainClass, mixins, file, deps, jars);
+            if (json.has("environment")) mod.environment = json.get("environment").getAsString();
             mods.add(mod);
 
             // we need to load class like this because if we load normally it`s get loaded by AppClassLoader and don`t work later

@@ -7,14 +7,19 @@ public class AccessWidenerReader {
 
     public static AccessWidener read(InputStream is) throws IOException {
         AccessWidener aw = new AccessWidener();
+        readInto(aw, is);
+        return aw;
+    }
 
+    /** Adds the rules from another file, such as a mod's widener. */
+    public static void readInto(AccessWidener aw, InputStream is) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
         String line;
 
         while ((line = reader.readLine()) != null) {
             line = line.trim();
 
-            if (line.isEmpty() || line.startsWith("#")) continue;
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("accessWidener")) continue;
 
             String[] parts = line.split(" ");
 
@@ -56,7 +61,5 @@ public class AccessWidenerReader {
                 }
             }
         }
-
-        return aw;
     }
 }

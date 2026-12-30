@@ -5,10 +5,14 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": [
     "MixinResourcePackManager",
-    "MixinRegistryBootstrap"
+    "MixinRegistryBootstrap",
+    "LoginQueryRequestAccessor",
+    "LoginQueryResponseAccessor",
+    "MixinServerLoginNetworkHandler"
   ],
   "client": [
     "client.MixinTitleScreen",
+    "client.MixinClientLoginNetworkHandler",
     "client.MixinMinecraftClient",
     "client.MixinDebugHud",
     "client.MixinClientBrandRetriever",

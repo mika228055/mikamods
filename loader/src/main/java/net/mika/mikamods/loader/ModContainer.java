@@ -11,6 +11,8 @@ public class ModContainer {
     public final File file;
     public final List<Dependency> dependencies;
     public final List<String> jars;
+    /** "*" = needed on both sides, "client" or "server" = one side only. */
+    public String environment = "*";
 
     public ModContainer(String id, String version, String mainClass, List<String> mixins, File file, List<Dependency> dependencies, List<String> jars) {
         this.id = id;

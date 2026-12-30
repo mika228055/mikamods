@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.Mixins;
 
 public class BootstrapTweaker implements ITweaker {
-    private Map<String, String> args;
+    protected Map<String, String> args;
     @Override
     public void acceptOptions(List<String> args, File gameDir, File assetsDir, String profile) {
         LoggerUtil.info("Launching MikaMods v" + Constants.MODLOADER_VERSION + " with LaunchWrapper");

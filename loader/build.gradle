@@ -74,3 +74,53 @@ java {
         languageVersion = JavaLanguageVersion.of(8)
     }
 }
+
+configurations {
+    serverLauncher
+}
+
+dependencies {
+    serverLauncher('net.minecraft:launchwrapper:1.12') { transitive = false }
+}
+
+tasks.register('runServer', JavaExec) {
+    group = 'mikamods'
+    description = 'Runs a modded server in run/server'
+    dependsOn shadowJar, ':examplemod:jar'
+
+    workingDir = rootProject.file('run/server')
+    classpath = files(shadowJar.archiveFile) + configurations.serverLauncher
+    mainClass = 'net.mika.mikamods.bootstrap.ServerMain'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
+    args 'nogui'
+    standardInput = System.in
+
+    doFirst {
+        copy {
+            from { project(':examplemod').tasks.jar.archiveFile }
+            into new File(workingDir, 'mods')
+        }
+    }
+}
+
+
+dependencies {
+    compileOnly 'com.google.code.gson:gson:2.8.0'
+}
+
+// ./gradlew :loader:convertMod -Pmod=/path/to/fabric-mod.jar
+tasks.register('convertMod', JavaExec) {
+    group = 'mikamods'
+    description = 'Converts a released Fabric mod into a MikaMods mod'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath + sourceSets.main.compileClasspath
+    mainClass = 'net.mika.mikamods.tools.ConvertFabricMod'
+
+    doFirst {
+        if (!project.hasProperty('mod')) throw new GradleException('Pass the jar with -Pmod=...')
+        def input = rootProject.file(project.property('mod'))
+        def outDir = rootProject.file('converted')
+        outDir.mkdirs()
+        args input, new File(outDir, input.name.replace('.jar', '-mika.jar'))
+    }
+}
