@@ -2,6 +2,7 @@ package net.mika.mikamods.bootstrap;
 
 import net.mika.mikamods.access.AccessWidenerHolder;
 import net.mika.mikamods.access.AccessWidenerReader;
+import net.mika.mikamods.api.Side;
 import net.mika.mikamods.api.Util;
 import net.mika.mikamods.loader.ModLoader;
 import net.mika.mikamods.util.Constants;
@@ -19,6 +20,11 @@ import org.spongepowered.asm.mixin.Mixins;
 
 public class BootstrapTweaker implements ITweaker {
     protected Map<String, String> args;
+
+    protected Side side() {
+        return Side.CLIENT;
+    }
+
     @Override
     public void acceptOptions(List<String> args, File gameDir, File assetsDir, String profile) {
         LoggerUtil.info("Launching MikaMods v" + Constants.MODLOADER_VERSION + " with LaunchWrapper");
@@ -91,7 +97,7 @@ public class BootstrapTweaker implements ITweaker {
         Path gameDir = Paths.get(gameDirStr);
         Util.updateDirs(gameDir);
         Path modsDir = Paths.get(gameDir.toString(), "mods");
-        ModLoader.init(classLoader, modsDir);
+        ModLoader.init(classLoader, modsDir, side());
         ModLoader.loadMods();
     }
 

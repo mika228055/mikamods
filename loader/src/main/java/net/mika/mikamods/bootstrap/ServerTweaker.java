@@ -1,5 +1,6 @@
 package net.mika.mikamods.bootstrap;
 
+import net.mika.mikamods.api.Side;
 import net.mika.mikamods.util.Constants;
 import net.mika.mikamods.util.LoggerUtil;
 import net.minecraft.launchwrapper.Launch;
@@ -13,6 +14,11 @@ import java.util.List;
 
 public class ServerTweaker extends BootstrapTweaker {
     private String[] serverArgs = new String[0];
+
+    @Override
+    protected Side side() {
+        return Side.SERVER;
+    }
 
     @Override
     public void acceptOptions(List<String> args, File gameDir, File assetsDir, String profile) {

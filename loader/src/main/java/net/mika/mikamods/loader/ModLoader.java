@@ -4,6 +4,7 @@ import com.google.gson.*;
 import net.mika.mikamods.access.AccessWidenerHolder;
 import net.mika.mikamods.access.AccessWidenerReader;
 import net.mika.mikamods.api.ModInitializer;
+import net.mika.mikamods.api.Side;
 import net.mika.mikamods.util.Constants;
 import net.mika.mikamods.util.LoggerUtil;
 import net.minecraft.launchwrapper.Launch;
@@ -24,7 +25,15 @@ public class ModLoader {
     private static LaunchClassLoader classLoader;
     private static Path modsPath;
 
-    public static void init(LaunchClassLoader loader, Path modsDir) {
+    private static Side side;
+    private static final Set<String> skippedMods = new HashSet<>();
+
+    public static Side getSide() {
+        return side;
+    }
+
+    public static void init(LaunchClassLoader loader, Path modsDir, Side currentSide) {
+        side = currentSide;
         classLoader = loader;
         modsPath = modsDir;
     }
@@ -49,6 +58,7 @@ public class ModLoader {
     public static void loadMods() {
         mods.clear();
         loadedJars.clear();
+        skippedMods.clear();
 
         // base mods
         mods.add(new ModContainer("minecraft", "1.16.5", null, new ArrayList<>(), null, new ArrayList<>(), new ArrayList<>()));
@@ -93,7 +103,8 @@ public class ModLoader {
 
                 if (target == null) {
                     if (dep.required) {
-                        fatal("Missing dependency", "Missing dependency: " + dep.id + " for " + mod.id + ", required version: " + dep.version);
+                        fatal("Missing dependency", "Missing dependency: " + dep.id + " for " + mod.id + ", required version: " + dep.version
+                                + (skippedMods.contains(dep.id) ? " (installed, but not for the " + side + " side)" : ""));
                     }
                     continue;
                 }
@@ -151,14 +162,13 @@ public class ModLoader {
 
             LoggerUtil.info("Loading jar: " + file.getName());
 
-            classLoader.addURL(file.toURI().toURL());
-
             JarFile jar = new JarFile(file);
 
             JarEntry entry = jar.getJarEntry("mika.mod.json");
 
             // Library jar (no mod json)
             if (entry == null) {
+                classLoader.addURL(file.toURI().toURL());
                 LoggerUtil.info("Library detected: " + file.getName());
                 return;
             }
@@ -166,6 +176,17 @@ public class ModLoader {
             JsonObject json = new JsonParser().parse(new InputStreamReader(jar.getInputStream(entry))).getAsJsonObject();
 
             String id = json.get("id").getAsString();
+            String environment = json.has("environment") ? json.get("environment").getAsString() : "*";
+
+            // Skipped mods get no classpath entry, mixins, access widener or nested jars
+            if (!side.accepts(environment)) {
+                skippedMods.add(id);
+                LoggerUtil.info("Skipped " + id + ": " + environment + " only");
+                return;
+            }
+
+            classLoader.addURL(file.toURI().toURL());
+
             String version = json.get("version").getAsString();
             String mainClass = json.has("main") ? json.get("main").getAsString() : null;
 
@@ -220,7 +241,7 @@ public class ModLoader {
             }
 
             ModContainer mod = new ModContainer(id, version, mainClass, mixins, file, deps, jars);
-            if (json.has("environment")) mod.environment = json.get("environment").getAsString();
+            mod.environment = environment;
             mods.add(mod);
 
             // we need to load class like this because if we load normally it`s get loaded by AppClassLoader and don`t work later
